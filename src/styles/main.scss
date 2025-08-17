@@ -1,0 +1,63 @@
+$transp: rgba(255, 255, 255, 0);
+
+$color-1: hsl(90, 80%, 60%);
+$color-2: hsl(90, 70%, 70%);
+$color-3: hsl(90, 60%, 80%);
+$color-4: hsl(90, 80%, 65%);
+$bg-color: hsl(90, 70%, 60%);
+
+$colors-green: $color-1, $transp, $color-2, $transp, $color-3, $transp, $color-4,
+  $transp, $color-3, $transp, $color-2, $transp, $color-1, $transp;
+
+$green: (
+  colors: $colors-green,
+  bg-color: $bg-color
+);
+
+@function gradient($colors) {
+  $out: $transp;
+  $step: percentage(1 / length($colors) / 2.12);
+
+  @for $item from 1 through length($colors) {
+    $color: nth($colors, $item);
+
+    $pos-before: $step * ($item - 1);
+    $pos-after: $step * $item;
+
+    $out: append($out, $color $pos-before, comma);
+    $out: append($out, $color $pos-after, comma);
+  }
+
+  @return $out;
+}
+
+@mixin gradient-set($colors-set: $cold) {
+  $grad-colors: map-get($colors-set, colors);
+  $bg-color: map-get($colors-set, bg-color);
+  $size: 4;
+  $sizeUnits: #{$size}em;
+  $halfUnits: #{$size/2}em;
+
+  background-image: radial-gradient(circle at left, gradient($grad-colors)),
+    radial-gradient(circle at right, gradient($grad-colors)),
+    radial-gradient(circle at left, gradient($grad-colors)),
+    radial-gradient(circle at right, gradient($grad-colors));
+  background-color: $bg-color;
+  background-size: $sizeUnits $sizeUnits;
+  background-position: 0 0, 0 $halfUnits, $halfUnits 0, $halfUnits $halfUnits;
+}
+
+HTML,
+BODY {
+  height: 100%;
+}
+
+$mode: overlay;
+$mode-2: normal;
+
+BODY {
+  overflow: hidden;
+  @include gradient-set($green);
+  /*  normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity;  */
+  background-blend-mode: $mode, $mode, $mode-2, $mode-2;
+}
